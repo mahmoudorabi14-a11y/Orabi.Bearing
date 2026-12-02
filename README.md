@@ -1,40 +1,14 @@
-# name: Build APK
-on:
-  push:
-    branches: [main, master]
-  workflow_dispatch:
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: Find project
-        run: |
-          if ls *.zip >/dev/null 2>&1; then unzip -o *.zip; fi
-          find . -not -path './.git/*' -not -path './node_modules/*' -maxdepth 3 | head -40 || true
-          P=$(dirname "$(find . -name package.json -not -path '*/node_modules/*' | head -1)")
-          echo "Project dir: $P"
-          echo "PROJECT=$P" >> $GITHUB_ENV
-      - name: Install
-        working-directory: ${{ env.PROJECT }}
-        run: npm install
-      - name: Add Android
-        working-directory: ${{ env.PROJECT }}
-        run: npx cap add android
-      - name: Sync
-        working-directory: ${{ env.PROJECT }}
-        run: npx cap sync android
-      - name: Build
-        working-directory: ${{ env.PROJECT }}
-        run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Orabi-Bearings-APK
-          path: "**/app-debug.apk"
+# NSK Bearings (Android)
+
+تطبيق أندرويد بسيط (WebView) بيشغل داش بورد بيرنجات NSK (Deep Groove / Double-Row Angular Contact / Self-Aligning) من كتالوج NSK E1103b. بيشتغل بدون إنترنت.
+
+## بناء الـ APK على GitHub
+1. ارفع المشروع على repo جديد (الفرع `main`).
+2. افتح تبويب **Actions** → **Build APK** → تأكد إنه اشتغل (أو Run workflow).
+3. نزّل الـ APK من **Artifacts** (`nsk-bearings-apk`) في صفحة الـ run.
+4. لإصدار على صفحة Releases: `git tag v1.0 && git push origin v1.0`، والـ APK هيتضاف تلقائياً.
+
+الـ APK ده Debug (موقّع بمفتاح debug) ويتثبت على الموبايل مباشرة بعد السماح بالتثبيت من مصادر غير معروفة.
+
+## تعديل الداش بورد
+استبدل `app/src/main/assets/index.html` بالنسخة الجديدة وارفع التغيير.
